@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mediflow
+      POSTGRES_USER: mediflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mediflow_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mediflow -d mediflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER:-postgresql+asyncpg://mediflow:${POSTGRES_PASSWORD:-mediflow_dev_password}@db:5432/mediflow}
+      MEDIFLOW_ENV: ${MEDIFLOW_ENV:-development}
+      MEDIFLOW_UPLOAD_ENCRYPTION_KEY: ${MEDIFLOW_UPLOAD_ENCRYPTION_KEY:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_SMS_FROM: ${TWILIO_SMS_FROM:-}
+      TWILIO_WHATSAPP_FROM: ${TWILIO_WHATSAPP_FROM:-}
+      TWILIO_WHATSAPP_CONTENT_SID_APPOINTMENT_REMINDER: ${TWILIO_WHATSAPP_CONTENT_SID_APPOINTMENT_REMINDER:-}
+      TWILIO_WHATSAPP_CONTENT_SID_CONTACT_RECEPTION: ${TWILIO_WHATSAPP_CONTENT_SID_CONTACT_RECEPTION:-}
+      TWILIO_WHATSAPP_CONTENT_SID_FOLLOWUP_REMINDER: ${TWILIO_WHATSAPP_CONTENT_SID_FOLLOWUP_REMINDER:-}
+      MEDIFLOW_DRUG_INTERACTION_PROVIDER: ${MEDIFLOW_DRUG_INTERACTION_PROVIDER:-}
+      MEDIFLOW_DRUG_INTERACTION_API_URL: ${MEDIFLOW_DRUG_INTERACTION_API_URL:-}
+      MEDIFLOW_DRUG_INTERACTION_API_KEY: ${MEDIFLOW_DRUG_INTERACTION_API_KEY:-}
+      MEDIFLOW_DEVICE_SHARED_SECRET: ${MEDIFLOW_DEVICE_SHARED_SECRET:-}
+      MEDIFLOW_DEVICE_ALLOWED_SOURCES: ${MEDIFLOW_DEVICE_ALLOWED_SOURCES:-}
+      MEDIFLOW_DICOMWEB_BASE_URL: ${MEDIFLOW_DICOMWEB_BASE_URL:-}
+      MEDIFLOW_DICOMWEB_BEARER_TOKEN: ${MEDIFLOW_DICOMWEB_BEARER_TOKEN:-}
+      MEDIFLOW_AUTH_SECRET: ${MEDIFLOW_AUTH_SECRET:-development-only-change-this-secret}
+      MEDIFLOW_SESSION_TTL_SECONDS: ${MEDIFLOW_SESSION_TTL_SECONDS:-3600}
+      MEDIFLOW_SEED_DEMO_USERS: ${MEDIFLOW_SEED_DEMO_USERS:-true}
+      MEDIFLOW_SEED_SAMPLE_DATA: ${MEDIFLOW_SEED_SAMPLE_DATA:-true}
+      MEDIFLOW_UPLOAD_DIR: /app/uploads
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3}
+      OLLAMA_TIMEOUT: 90
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    ports: ["8000:8000"]
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+    ports: ["5173:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

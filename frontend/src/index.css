@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: 40 9 22; --bg: 253 247 248; --surface: 255 255 255; --sunken: 248 237 240; --line: 240 223 229;
+  --text: 43 15 28; --sub: 120 89 101; --faint: 170 141 152;
+  --brand: 201 28 84; --signal: 244 98 140; --plum: 124 58 142; --alert: 217 48 37; --warn: 212 137 8; --ok: 20 148 108;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --ink: 24 6 14; --bg: 21 8 14; --surface: 35 14 24; --sunken: 28 11 19; --line: 68 33 47;
+  --text: 252 235 240; --sub: 192 158 170; --faint: 140 108 120;
+  --brand: 255 96 140; --signal: 255 132 166; --plum: 190 130 220; --alert: 255 120 88; --warn: 245 184 61; --ok: 64 201 148;
+  color-scheme: dark;
+}
+html, body, #root { height: 100%; }
+body { margin: 0; background: rgb(var(--bg)); color: rgb(var(--text)); font-family: 'Public Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', 'Public Sans', sans-serif; letter-spacing: -0.015em; margin: 0; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid rgb(var(--signal)); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgb(var(--signal) / .3); }
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-semibold transition-[background,box-shadow,transform,opacity] duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap select-none; }
+  .btn { position: relative; overflow: hidden; }
+  .btn-primary { background: linear-gradient(180deg, rgb(var(--signal)) -80%, rgb(var(--brand)) 70%); color: #fff; box-shadow: 0 1px 0 rgb(255 255 255 / .22) inset, 0 8px 18px -8px rgb(var(--brand) / .9); }
+  .btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .35) 50%, transparent 65%); transform: translateX(-120%); transition: transform .7s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+  .btn-primary:hover:not(:disabled)::after { transform: translateX(120%); }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+  [data-theme='dark'] .btn-primary { color: #2a0614; }
+  .btn-secondary { @apply bg-surface text-text border border-line hover:bg-sunken; }
+  .btn-ghost { @apply text-sub hover:bg-sunken hover:text-text; }
+  .btn-danger { @apply bg-alert text-white hover:brightness-110; }
+  .btn-sm { @apply px-2.5 py-1.5 text-xs; }
+  .input { @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-text outline-none transition-[border,box-shadow] placeholder:text-faint focus:border-brand focus:ring-4 focus:ring-brand/15; }
+  .input:disabled { @apply bg-sunken opacity-70; }
+  select.input { @apply appearance-none pr-8 bg-no-repeat; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aa8d98' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right 10px center; }
+  .label { @apply mb-1.5 block text-xs font-semibold text-sub; }
+  .card { @apply relative rounded-2xl border border-line bg-surface shadow-lift transition-[box-shadow,transform,border-color] duration-300; }
+  .card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--signal) / .10), transparent 60%); }
+  .card:hover::before { opacity: 1; }
+  .card-lift:hover { transform: translateY(-2px); border-color: rgb(var(--brand) / .35); box-shadow: 0 18px 40px -22px rgb(var(--brand) / .45); }
+  .row-hover { @apply transition-colors hover:bg-sunken/70; }
+  .th { @apply px-4 py-2.5 text-left text-xs font-semibold text-sub whitespace-nowrap; }
+  .td { @apply px-4 py-3 align-middle; }
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-5 whitespace-nowrap; }
+}
+
+/* Identity + motion */
+body { background-image: radial-gradient(900px 420px at 85% -120px, rgb(var(--signal) / .10), transparent 70%), radial-gradient(700px 380px at -5% 110%, rgb(var(--plum) / .06), transparent 70%); background-attachment: fixed; }
+@keyframes heartbeat { 0%, 60%, 100% { transform: scale(1); } 10% { transform: scale(1.12); } 22% { transform: scale(.97); } 34% { transform: scale(1.07); } }
+.heartbeat { animation: heartbeat 2.4s ease-in-out infinite; transform-origin: center; }
+@keyframes float-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(40px,-30px,0) scale(1.12); } }
+@keyframes float-b { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-50px,36px,0) scale(.92); } }
+.orb-a { animation: float-a 14s ease-in-out infinite; } .orb-b { animation: float-b 18s ease-in-out infinite; }
+@keyframes bell-ring { 0%,100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(2deg); } }
+.bell-ring { animation: bell-ring 1s ease-in-out; transform-origin: 50% 0; }
+@keyframes gradient-pan { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+.text-shimmer { background: linear-gradient(90deg, rgb(var(--brand)), rgb(var(--plum)), rgb(var(--signal)), rgb(var(--brand))); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gradient-pan 6s linear infinite; }
+@keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgb(var(--ok) / .55); } 100% { box-shadow: 0 0 0 9px rgb(var(--ok) / 0); } }
+.live-dot { animation: live-dot 1.6s ease-out infinite; }
+@keyframes flash-row { 0% { background: rgb(var(--signal) / .28); } 100% { background: transparent; } }
+.flash-new { animation: flash-row 1.8s ease-out; }
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease, stroke .45s ease !important; }
+.route-bar { position: fixed; left: 0; top: 0; height: 3px; z-index: 80; background: linear-gradient(90deg, rgb(var(--brand)), rgb(var(--signal)), rgb(var(--plum))); transform-origin: left; box-shadow: 0 0 12px rgb(var(--signal) / .7); }
+
+/* Pulse line */
+@keyframes pulse-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.pulse-track { animation: pulse-run var(--pulse-speed, 5s) linear infinite; width: 200%; }
+@keyframes ring-ping { 0% { transform: scale(.9); opacity: .7; } 100% { transform: scale(2.2); opacity: 0; } }
+.ping::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: ring-ping 1.6s ease-out infinite; }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: rgb(var(--sunken)); border-radius: 8px; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(var(--surface) / .7), transparent); animation: shimmer 1.4s infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.draw { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 2.4s cubic-bezier(.6,.1,.2,1) .2s forwards; }
+@keyframes alert-glow { 0%,100% { box-shadow: 0 0 0 0 rgb(var(--alert) / .0); } 50% { box-shadow: 0 0 0 6px rgb(var(--alert) / .14); } }
+.alert-glow { animation: alert-glow 2s ease-in-out infinite; }
+@keyframes bar-in { from { transform: scaleX(0); } }
+.bar-in { transform-origin: left; animation: bar-in .8s cubic-bezier(.2,.7,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .draw { stroke-dashoffset: 0; }
+}
